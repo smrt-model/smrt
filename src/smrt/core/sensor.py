@@ -120,12 +120,12 @@ class Sensor(SensorBase):
         if len(np.unique(self.theta_deg)) != len(self.theta_deg):
             raise SMRTError("Zenith angle theta has duplicated values which is invalid.")
 
-        self.theta = np.radians(self.theta_deg)
+        self.theta = np.deg2rad(self.theta_deg)
         self.mu_s = np.cos(self.theta)
 
         if phi_deg is not None:
             self.phi_deg = np.atleast_1d(phi_deg).flatten().astype(dtype=float)
-            self.phi = np.radians(self.phi_deg)
+            self.phi = np.deg2rad(self.phi_deg)
         else:
             self.phi = 0.0
 
@@ -138,12 +138,12 @@ class Sensor(SensorBase):
             if len(np.unique(self.theta_inc_deg)) != len(self.theta_inc_deg):
                 raise SMRTError("Zenith angle theta_inc has duplicated values which is invalid.")
 
-            self.theta_inc = np.radians(self.theta_inc_deg)
+            self.theta_inc = np.deg2rad(self.theta_inc_deg)
             self.mu_i = np.cos(self.theta_inc)
 
         if phi_inc_deg is not None:
             self.phi_inc_deg = np.atleast_1d(phi_inc_deg).flatten().astype(dtype=float)
-            self.phi_inc = np.radians(self.phi_inc_deg)
+            self.phi_inc = np.deg2rad(self.phi_inc_deg)
         else:
             self.phi_inc = 0.0
 
@@ -202,6 +202,16 @@ class Sensor(SensorBase):
         for v in values:
             sensor_subset = copy.copy(self)
             setattr(sensor_subset, axis, v)  # change the sensor values
+            if axis == "theta":
+                sensor_subset.theta_deg = np.rad2deg(v)
+                sensor_subset.mu_s = np.cos(v)
+            elif axis == "theta_inc":
+                sensor_subset.theta_inc_deg = np.rad2deg(v)
+                sensor_subset.mu_i = np.cos(v)
+            elif axis == "phi":
+                sensor_subset.phi_deg = np.rad2deg(v)
+            elif axis == "phi_inc":
+                sensor_subset.phi_inc_deg = np.rad2deg(v)
             yield sensor_subset
 
 
