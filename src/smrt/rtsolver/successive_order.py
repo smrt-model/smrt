@@ -471,11 +471,15 @@ class SuccessiveOrder(CoherentLayerMixin, DiscreteOrdinatesMixin, PlanckMixin, R
     ) -> np.ndarray:
         npol = 3 if self.sensor.mode == "A" else 2
 
+        coherent_only = interfaces.coherent_only
+
         # intensity is defined at the top of the layer
         new_intensity = np.zeros_like(intensity)
 
         if (order == 0) and (incident_intensity is not None):
-            transmitted_intensity = _matmul(interfaces.transmission_bottom(-1), incident_intensity)
+            transmitted_intensity = _matmul(
+                interfaces.transmission_bottom(-1, coherent_only=coherent_only), incident_intensity
+            )
         else:
             transmitted_intensity = None
 
@@ -503,7 +507,7 @@ class SuccessiveOrder(CoherentLayerMixin, DiscreteOrdinatesMixin, PlanckMixin, R
             i_bottom = i_subinterface[layer + 1] - 1
 
             new_intensity[i_top, p_dn] = _matmul(
-                interfaces.reflection_top(layer), intensity[i_top, p_up]
+                interfaces.reflection_top(layer, coherent_only=coherent_only), intensity[i_top, p_up]
             )  # reflect intensity coming up
 
             if transmitted_intensity is not None:
@@ -531,7 +535,10 @@ class SuccessiveOrder(CoherentLayerMixin, DiscreteOrdinatesMixin, PlanckMixin, R
             #     # eq 66 (adapted for downward)
             # assert k + 1 == i_bottom
 
-            transmitted_intensity = _matmul(interfaces.transmission_bottom(layer), new_intensity[i_bottom, p_dn])
+            transmitted_intensity = _matmul(
+                interfaces.transmission_bottom(layer, coherent_only=coherent_only),
+                new_intensity[i_bottom, p_dn],
+            )
 
         assert i_bottom + 1 == len(new_intensity)
 
@@ -550,7 +557,9 @@ class SuccessiveOrder(CoherentLayerMixin, DiscreteOrdinatesMixin, PlanckMixin, R
             i_top = i_subinterface[layer]
             i_bottom = i_subinterface[layer + 1] - 1
 
-            new_intensity[i_bottom, p_up] = _matmul(interfaces.reflection_bottom(layer), intensity[i_bottom, p_dn])
+            new_intensity[i_bottom, p_up] = _matmul(
+                interfaces.reflection_bottom(layer, coherent_only=coherent_only), intensity[i_bottom, p_dn]
+            )
             # reflect intensity coming down at the bottom of the layer
 
             if transmitted_intensity is not None:
@@ -577,16 +586,22 @@ class SuccessiveOrder(CoherentLayerMixin, DiscreteOrdinatesMixin, PlanckMixin, R
             series_upwelling(new_intensity[i_top : i_bottom + 1, p_up], extinction[layer], s)
             # eq 66 in Lenoble
 
-            transmitted_intensity = _matmul(interfaces.transmission_top(layer), new_intensity[i_top, p_up])
+            transmitted_intensity = _matmul(
+                interfaces.transmission_top(layer, coherent_only=coherent_only), new_intensity[i_top, p_up]
+            )
 
         assert i_top == 0
         # compute the final transmission
-        emerging_intensity = _matmul(interfaces.transmission_top(0), new_intensity[i_top, p_up])
+        emerging_intensity = _matmul(
+            interfaces.transmission_top(0, coherent_only=coherent_only), new_intensity[i_top, p_up]
+        )
 
         # print(f"{np.all(emerging_intensity==0)=} {np.max(emerging_intensity)=} {np.min(emerging_intensity)=}")
         if (incident_intensity is not None) and (order == 0):
             n = len(incident_intensity)
-            emerging_intensity[:n] += _matmul(interfaces.reflection_bottom(-1), incident_intensity)
+            emerging_intensity[:n] += _matmul(
+                interfaces.reflection_bottom(-1, coherent_only=coherent_only), incident_intensity
+            )
 
         return new_intensity, emerging_intensity
 
