@@ -160,3 +160,18 @@ def test_landy19_sigma0func_vs_constant_sigma0(reduced_cryosat2, onelayer_snowpa
 
     assert np.any(res_cst > 0)
     np.testing.assert_allclose(res_cst, res_nosigma0, rtol=1e-6)
+
+
+def test_geometrical_optics_with_mean_square_slope(reduced_cryosat2, onelayer_snowpack):
+    # roughness_rms is None when the interface is only defined by mean_square_slope
+    m = make_altim_model("dinardo18")
+
+    def run(**kwargs):
+        onelayer_snowpack.interfaces[0] = make_interface("geometrical_optics", **kwargs)
+        return m.run(reduced_cryosat2, onelayer_snowpack).waveform()
+
+    waveform = run(mean_square_slope=0.02)
+    assert np.sum(waveform) > 0
+
+    # same slope, and rough enough for the coherent echo to vanish
+    np.testing.assert_allclose(waveform, run(roughness_rms=0.05, corr_length=0.5))

@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 	  the new version are not compatible with the old ones.
 
 ### Bug
+	- fix the altimetry solvers for geometrical optics interfaces and substrates defined with mean_square_slope only
 
 
 ## [v1.7.3]
