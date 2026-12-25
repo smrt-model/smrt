@@ -589,6 +589,10 @@ def coherent_reflection_factor(sensor, roughness_rms, mu):
     This neglects the macroscopic slope of the terrain, which should be included in principle.
     """
 
+    if roughness_rms is None:
+        # geometrical optics defined by mean_square_slope only: very rough surface without coherent echo
+        return np.zeros_like(mu)
+
     sintheta2 = 1 - mu**2  # we neglect the slope
     theta2 = sintheta2  # approximation
 
